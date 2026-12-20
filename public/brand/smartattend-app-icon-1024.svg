@@ -1,0 +1,40 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SmartAttend 1024x1024 app icon">
+  <defs>
+    <linearGradient id="sa-app-bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="55%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <radialGradient id="sa-app-glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.48" />
+      <stop offset="60%" stop-color="#7C3AED" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sa-app-shield" x1="256" y1="160" x2="768" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="55%" stop-color="#6D28D9" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <linearGradient id="sa-app-gold" x1="260" y1="160" x2="760" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </linearGradient>
+    <filter id="sa-soft-shadow" x="150" y="120" width="724" height="824" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="28" stdDeviation="36" flood-color="#4F46E5" flood-opacity="0.4" />
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#sa-app-bg)" />
+  <rect width="1024" height="1024" rx="228" fill="url(#sa-app-glow)" />
+  <rect x="6" y="6" width="1012" height="1012" rx="222" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="6" />
+  <g filter="url(#sa-soft-shadow)" transform="translate(128, 128) scale(12)">
+    <path d="M32 5.5L11 13.5V29.5C11 43.2 20.1 54.4 32 58.5C43.9 54.4 53 43.2 53 29.5V13.5L32 5.5Z" fill="url(#sa-app-shield)" />
+    <path d="M32 5.5L11 13.5V20C17 15.6 24.4 13.5 32 13.5C39.6 13.5 47 15.6 53 20V13.5L32 5.5Z" fill="url(#sa-app-gold)" opacity="0.28" />
+    <path d="M32 6.8L12.3 14.3V29.5C12.3 42.3 20.8 53.1 32 57C43.2 53.1 51.7 42.3 51.7 29.5V14.3L32 6.8Z" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.1" stroke-linejoin="round" />
+    <path d="M21.5 25V22.5C21.5 21.12 22.62 20 24 20H26.5M37.5 20H40C41.38 20 42.5 21.12 42.5 22.5V25M42.5 35.5V38C42.5 39.38 41.38 40.5 40 40.5H37.5M26.5 40.5H24C22.62 40.5 21.5 39.38 21.5 38V35.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="28.3" cy="27.6" r="1.7" fill="#FFFFFF" />
+    <circle cx="35.7" cy="27.6" r="1.7" fill="#FFFFFF" />
+    <path d="M28.2 33.4C29.4 34.9 30.6 35.6 32 35.6C33.4 35.6 34.6 34.9 35.8 33.4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+    <circle cx="44" cy="43.5" r="7.8" fill="#10B981" stroke="#0F172A" stroke-width="1.8" />
+    <path d="M40.7 43.6L42.9 45.8L47.3 41.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

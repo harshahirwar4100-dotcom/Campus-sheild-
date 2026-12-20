@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Public/institutional profile and RBAC role for a student, teacher, or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["student", "parent", "teacher", "admin"] },
+        "studentId": { "type": "string", "maxLength": 32, "pattern": "^$|^[A-Z0-9\\-]+$" },
+        "rollNo": { "type": "string", "maxLength": 32 },
+        "course": { "type": "string", "maxLength": 80 },
+        "year": { "type": "string", "maxLength": 24 },
+        "section": { "type": "string", "maxLength": 16 },
+        "department": { "type": "string", "maxLength": 80 },
+        "avatarThumb": { "type": "string", "maxLength": 28000 },
+        "faceEnrolled": { "type": "boolean" },
+        "enrollmentCount": { "type": "integer" },
+        "registrationComplete": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "faceEnrolled", "enrollmentCount", "registrationComplete", "createdAt", "updatedAt"]
+    },
+    "StudentPrivate": {
+      "title": "Encrypted Student Private Data",
+      "description": "Isolated PII and AES-GCM encrypted biometric face embeddings accessible only to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "encryptedPhone": { "type": "string", "maxLength": 2048 },
+        "encryptedEmail": { "type": "string", "maxLength": 2048 },
+        "faceEmbeddingsEncrypted": { "type": "string", "maxLength": 64000 },
+        "embeddingHash": { "type": "string", "maxLength": 128 },
+        "enrollmentCount": { "type": "integer" },
+        "isEnrolled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "encryptedPhone", "encryptedEmail", "faceEmbeddingsEncrypted", "embeddingHash", "enrollmentCount", "isEnrolled", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "College class/course managed by a teacher or admin with live attendance session state.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 80 },
+        "year": { "type": "string", "maxLength": 24 },
+        "section": { "type": "string", "maxLength": 16 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "room": { "type": "string", "maxLength": 40 },
+        "schedule": { "type": "string", "maxLength": 80 },
+        "sessionActive": { "type": "boolean" },
+        "activeDate": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "code", "name", "department", "year", "section", "teacherUid", "teacherName", "room", "schedule", "sessionActive", "activeDate", "createdAt", "updatedAt"]
+    },
+    "AttendanceLog": {
+      "title": "Attendance Log",
+      "description": "Attendance entry keyed deterministically by courseId_date_studentUid to block duplicates.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 180, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "rollNo": { "type": "string", "maxLength": 32 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "courseName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "year": { "type": "string", "maxLength": 24 },
+        "section": { "type": "string", "maxLength": 16 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "timeLabel": { "type": "string", "maxLength": 16 },
+        "status": { "type": "string", "enum": ["present", "late", "absent", "excused"] },
+        "verificationMethod": { "type": "string", "enum": ["face_liveness", "manual_teacher", "manual_admin"] },
+        "livenessPassed": { "type": "boolean" },
+        "livenessChallenge": { "type": "string", "enum": ["blink", "head_turn", "manual"] },
+        "matchConfidence": { "type": "number" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "distanceMeters": { "type": "number" },
+        "geofenceVerified": { "type": "boolean" },
+        "markedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "note": { "type": "string", "maxLength": 240 },
+        "markedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "studentUid", "studentId", "studentName", "rollNo", "courseId", "courseCode", "courseName", "year", "section", "date", "timeLabel", "status", "verificationMethod", "livenessPassed", "livenessChallenge", "matchConfidence", "latitude", "longitude", "distanceMeters", "geofenceVerified", "markedByUid", "note", "markedAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Per-user attendance confirmation and shortage alert notifications.",
+      "type": "object",
+      "properties": {
+        "notifId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "type": { "type": "string", "enum": ["attendance_marked", "shortage_alert", "enrollment_complete", "record_corrected"] },
+        "courseCode": { "type": "string", "maxLength": 20 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notifId", "recipientUid", "title", "message", "type", "courseCode", "read", "createdAt"]
+    },
+    "CampusSettings": {
+      "title": "Campus Settings",
+      "description": "Global campus geofence coordinates, attendance threshold, and late cutoff policy.",
+      "type": "object",
+      "properties": {
+        "campusName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "campusLat": { "type": "number" },
+        "campusLng": { "type": "number" },
+        "geofenceRadiusMeters": { "type": "number" },
+        "lateAfterHour": { "type": "integer" },
+        "lateAfterMinute": { "type": "integer" },
+        "shortageThresholdPct": { "type": "number" },
+        "nextStudentSeq": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["campusName", "campusLat", "campusLng", "geofenceRadiusMeters", "lateAfterHour", "lateAfterMinute", "shortageThresholdPct", "nextStudentSeq", "updatedAt", "updatedByUid"]
+    },
+    "Parent": {
+      "title": "Parent / Guardian Contact",
+      "description": "Parent or guardian contact keyed by par_<10digitPhone> to enable sibling deduplication.",
+      "type": "object",
+      "properties": {
+        "parentId": { "type": "string", "pattern": "^par_[6-9][0-9]{9}$" },
+        "userUid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "pattern": "^[6-9][0-9]{9}$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "relation": { "type": "string", "enum": ["father", "mother", "guardian"] },
+        "occupation": { "type": "string", "maxLength": 80 },
+        "guardianRelation": { "type": "string", "maxLength": 40 },
+        "preferredChannel": { "type": "string", "enum": ["sms", "whatsapp", "email", "push"] },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "consentGiven": { "type": "boolean" },
+        "consentAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["parentId", "userUid", "name", "phone", "email", "relation", "occupation", "guardianRelation", "preferredChannel", "language", "consentGiven", "createdAt", "updatedAt"]
+    },
+    "StudentParentLink": {
+      "title": "Student-Parent Link",
+      "description": "Many-to-many link allowing siblings to share a parent and students to have multiple contacts.",
+      "type": "object",
+      "properties": {
+        "linkId": { "type": "string", "maxLength": 180 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 32 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "parentId": { "type": "string", "maxLength": 32 },
+        "parentName": { "type": "string", "maxLength": 100 },
+        "parentPhone": { "type": "string", "pattern": "^[6-9][0-9]{9}$" },
+        "relation": { "type": "string", "enum": ["father", "mother", "guardian"] },
+        "isPrimary": { "type": "boolean" },
+        "canReceiveAlerts": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["linkId", "studentUid", "studentId", "studentName", "parentId", "parentName", "parentPhone", "relation", "isPrimary", "canReceiveAlerts", "createdAt", "updatedAt"]
+    },
+    "AlertRule": {
+      "title": "Alert Rule",
+      "description": "Global attendance alert thresholds, consecutive absence window, and dispatch frequency.",
+      "type": "object",
+      "properties": {
+        "ruleId": { "type": "string" },
+        "thresholdPercent": { "type": "number" },
+        "consecutiveAbsentDays": { "type": "integer" },
+        "frequency": { "type": "string", "enum": ["instant", "daily", "weekly"] },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedByUid": { "type": "string" }
+      },
+      "required": ["ruleId", "thresholdPercent", "consecutiveAbsentDays", "frequency", "active", "updatedAt", "updatedByUid"]
+    },
+    "AlertLog": {
+      "title": "Alert Log",
+      "description": "Dispatched English or Hindi attendance alert sent to a linked parent contact.",
+      "type": "object",
+      "properties": {
+        "alertId": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "parentId": { "type": "string" },
+        "parentName": { "type": "string" },
+        "parentPhone": { "type": "string", "pattern": "^[6-9][0-9]{9}$" },
+        "type": { "type": "string", "enum": ["low_attendance", "absent_today", "consecutive_absent", "weekly_report"] },
+        "message": { "type": "string", "maxLength": 500 },
+        "channel": { "type": "string", "enum": ["sms", "whatsapp", "email", "push"] },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "status": { "type": "string", "enum": ["sent", "failed", "read"] },
+        "sentByUid": { "type": "string" },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["alertId", "studentUid", "studentId", "studentName", "parentId", "parentName", "parentPhone", "type", "message", "channel", "language", "status", "sentByUid", "sentAt"]
+    },
+    "ParentAuditLog": {
+      "title": "Parent Audit Log",
+      "description": "Immutable audit trail for parent contact creation, edits, and sibling linking.",
+      "type": "object",
+      "properties": {
+        "auditId": { "type": "string" },
+        "entityType": { "type": "string", "enum": ["parent", "link"] },
+        "entityRef": { "type": "string" },
+        "action": { "type": "string", "enum": ["create", "update", "delete"] },
+        "summary": { "type": "string", "maxLength": 240 },
+        "changedByUid": { "type": "string" },
+        "changedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["auditId", "entityType", "entityRef", "action", "summary", "changedByUid", "changedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profile documents keyed by Firebase Auth UID. Roles are immutable to non-admins."
+    },
+    "/studentPrivate/{uid}": {
+      "schema": { "$ref": "#/entities/StudentPrivate" },
+      "description": "PII and encrypted biometric face descriptors isolated strictly to document owner or admin."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "College courses with live session toggles managed by teachers or admins."
+    },
+    "/attendanceLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AttendanceLog" },
+      "description": "Attendance logs keyed by courseId_date_studentUid to enforce duplicate prevention."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user attendance confirmations and low-attendance alerts."
+    },
+    "/campusSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/CampusSettings" },
+      "description": "Campus geofence coordinates, shortage threshold, and sequential Student ID state."
+    },
+    "/parents/{parentId}": {
+      "schema": { "$ref": "#/entities/Parent" },
+      "description": "Unique parent/guardian contact keyed by par_<phone> for sibling deduplication."
+    },
+    "/studentParents/{linkId}": {
+      "schema": { "$ref": "#/entities/StudentParentLink" },
+      "description": "Many-to-many student-parent relationship links."
+    },
+    "/alertRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AlertRule" },
+      "description": "Admin-managed attendance alert threshold and schedule rules."
+    },
+    "/alertLogs/{alertId}": {
+      "schema": { "$ref": "#/entities/AlertLog" },
+      "description": "History of bilingual parent attendance alerts dispatched by staff."
+    },
+    "/parentAuditLogs/{auditId}": {
+      "schema": { "$ref": "#/entities/ParentAuditLog" },
+      "description": "Immutable audit log for parent contact and sibling link mutations."
+    }
+  }
+}

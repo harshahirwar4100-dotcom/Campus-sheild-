@@ -1,0 +1,24 @@
+<svg width="320" height="72" viewBox="0 0 320 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SmartAttend horizontal logo for light background">
+  <defs>
+    <linearGradient id="sa-h-grad-l" x1="12" y1="10" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="60%" stop-color="#6D28D9" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <linearGradient id="sa-h-gold-l" x1="16" y1="10" x2="48" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(6, 4)">
+    <path d="M32 5.5L11 13.5V29.5C11 43.2 20.1 54.4 32 58.5C43.9 54.4 53 43.2 53 29.5V13.5L32 5.5Z" fill="url(#sa-h-grad-l)" />
+    <path d="M32 5.5L11 13.5V20C17 15.6 24.4 13.5 32 13.5C39.6 13.5 47 15.6 53 20V13.5L32 5.5Z" fill="url(#sa-h-gold-l)" opacity="0.28" />
+    <path d="M21.5 25V22.5C21.5 21.12 22.62 20 24 20H26.5M37.5 20H40C41.38 20 42.5 21.12 42.5 22.5V25M42.5 35.5V38C42.5 39.38 41.38 40.5 40 40.5H37.5M26.5 40.5H24C22.62 40.5 21.5 39.38 21.5 38V35.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="28.3" cy="27.6" r="1.75" fill="#FFFFFF" />
+    <circle cx="35.7" cy="27.6" r="1.75" fill="#FFFFFF" />
+    <path d="M28.2 33.4C29.4 34.9 30.6 35.6 32 35.6C33.4 35.6 34.6 34.9 35.8 33.4" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" />
+    <circle cx="44" cy="43.5" r="8" fill="#10B981" stroke="#FFFFFF" stroke-width="2" />
+    <path d="M40.6 43.6L42.9 45.9L47.5 41.1" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="80" y="45" fill="#0F172A" font-family="Poppins, system-ui, -apple-system, sans-serif" font-size="30" font-weight="600" letter-spacing="-0.6">Smart<tspan fill="#4F46E5">Attend</tspan></text>
+</svg>

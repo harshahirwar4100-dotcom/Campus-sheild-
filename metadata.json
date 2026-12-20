@@ -1,0 +1,6 @@
+{
+  "name": "CampusShield",
+  "description": "Smart college attendance system with live face-liveness verification, geofencing, encrypted student biometrics, analytics, and Excel/PDF exports.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

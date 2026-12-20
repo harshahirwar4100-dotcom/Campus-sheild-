@@ -1,0 +1,76 @@
+{
+  "brand": "SmartAttend",
+  "version": "1.0.0",
+  "color": {
+    "primary": {
+      "indigo": "#4F46E5",
+      "indigoHover": "#4338CA",
+      "violet": "#7C3AED",
+      "violetMid": "#6D28D9"
+    },
+    "semantic": {
+      "presentEmerald": "#10B981",
+      "highlightGold": "#F59E0B",
+      "absentRose": "#EF4444",
+      "infoSky": "#0EA5E9"
+    },
+    "neutral": {
+      "navy": "#0F172A",
+      "slate900": "#0B1120",
+      "slate700": "#334155",
+      "slate500": "#64748B",
+      "slate300": "#CBD5E1",
+      "borderLight": "#E2E8F0",
+      "canvasLight": "#F6F7FB",
+      "surfaceWhite": "#FFFFFF"
+    }
+  },
+  "gradient": {
+    "shieldPrimary": "linear-gradient(135deg, #4F46E5 0%, #6D28D9 60%, #7C3AED 100%)",
+    "appIconCanvas": "linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #0F172A 100%)",
+    "goldRimHighlight": "linear-gradient(180deg, rgba(245,158,11,0.85) 0%, rgba(245,158,11,0) 100%)"
+  },
+  "typography": {
+    "wordmark": {
+      "fontFamily": "Poppins, system-ui, sans-serif",
+      "fontWeight": 600,
+      "letterSpacing": "-0.02em"
+    },
+    "heading": {
+      "fontFamily": "Poppins, system-ui, sans-serif",
+      "weights": [500, 600, 700]
+    },
+    "body": {
+      "fontFamily": "DM Sans, system-ui, sans-serif",
+      "weights": [400, 500, 600]
+    },
+    "mono": {
+      "fontFamily": "JetBrains Mono, ui-monospace, monospace",
+      "fontVariantNumeric": "tabular-nums"
+    }
+  },
+  "iconography": {
+    "sizePx": 24,
+    "strokeWidthPx": 1.75,
+    "strokeLinecap": "round",
+    "strokeLinejoin": "round",
+    "minimumLogoSizePx": 16
+  },
+  "radius": {
+    "button": "12px",
+    "card": "20px",
+    "modal": "24px",
+    "appIcon": "22.2%"
+  },
+  "motion": {
+    "logoDurationMs": 2000,
+    "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "timeline": {
+      "shieldDraw": "0ms - 720ms",
+      "shieldFill": "550ms - 1000ms",
+      "scanCornersSnap": "720ms - 1080ms",
+      "faceFadeIn": "1050ms - 1400ms",
+      "checkPopAndBurst": "1320ms - 1970ms"
+    }
+  }
+}

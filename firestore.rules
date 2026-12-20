@@ -1,0 +1,710 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 180 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'harshahirwar4100@gmail.com';
+    }
+
+    function userDocPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function hasRole(targetRole) {
+      return isVerified()
+        && exists(userDocPath(request.auth.uid))
+        && get(userDocPath(request.auth.uid)).data.role == targetRole;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || hasRole('admin');
+    }
+
+    function isTeacherOrAdmin() {
+      return isAdmin() || hasRole('teacher');
+    }
+
+    function isParentOwner(parentId) {
+      return isVerified()
+        && exists(/databases/$(database)/documents/parents/$(parentId))
+        && get(/databases/$(database)/documents/parents/$(parentId)).data.userUid == request.auth.uid;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'role', 'faceEnrolled',
+          'enrollmentCount', 'registrationComplete', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'role', 'studentId', 'rollNo', 'course',
+          'year', 'section', 'department', 'avatarThumb', 'faceEnrolled',
+          'enrollmentCount', 'registrationComplete', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['student', 'teacher', 'admin', 'parent']
+        && (!('studentId' in data) || (data.studentId is string && data.studentId.size() <= 32 && data.studentId.matches('^$|^[A-Z0-9\\-]+$')))
+        && (!('rollNo' in data) || (data.rollNo is string && data.rollNo.size() <= 32))
+        && (!('course' in data) || (data.course is string && data.course.size() <= 80))
+        && (!('year' in data) || (data.year is string && data.year.size() <= 24))
+        && (!('section' in data) || (data.section is string && data.section.size() <= 16))
+        && (!('department' in data) || (data.department is string && data.department.size() <= 80))
+        && (!('avatarThumb' in data) || (data.avatarThumb is string && data.avatarThumb.size() <= 28000))
+        && data.faceEnrolled is bool
+        && data.enrollmentCount is int && data.enrollmentCount >= 0 && data.enrollmentCount <= 10
+        && data.registrationComplete is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudentPrivate(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'encryptedPhone', 'encryptedEmail',
+          'faceEmbeddingsEncrypted', 'embeddingHash', 'enrollmentCount',
+          'isEnrolled', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'encryptedPhone', 'encryptedEmail',
+          'faceEmbeddingsEncrypted', 'embeddingHash', 'enrollmentCount',
+          'isEnrolled', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 160
+        && data.encryptedPhone is string && data.encryptedPhone.size() <= 2048
+        && data.encryptedEmail is string && data.encryptedEmail.size() <= 2048
+        && data.faceEmbeddingsEncrypted is string && data.faceEmbeddingsEncrypted.size() <= 64000
+        && data.embeddingHash is string && data.embeddingHash.size() <= 128
+        && data.enrollmentCount is int && data.enrollmentCount >= 0 && data.enrollmentCount <= 10
+        && data.isEnrolled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCourse(data) {
+      return data.keys().hasAll([
+          'courseId', 'code', 'name', 'department', 'year', 'section',
+          'teacherUid', 'teacherName', 'room', 'schedule', 'sessionActive',
+          'activeDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'courseId', 'code', 'name', 'department', 'year', 'section',
+          'teacherUid', 'teacherName', 'room', 'schedule', 'sessionActive',
+          'activeDate', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.courseId)
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 20
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.department is string && data.department.size() <= 80
+        && data.year is string && data.year.size() <= 24
+        && data.section is string && data.section.size() <= 16
+        && isValidId(data.teacherUid)
+        && data.teacherName is string && data.teacherName.size() <= 100
+        && data.room is string && data.room.size() <= 40
+        && data.schedule is string && data.schedule.size() <= 80
+        && data.sessionActive is bool
+        && data.activeDate is string && data.activeDate.size() <= 16
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttendanceLog(data) {
+      return data.keys().hasAll([
+          'logId', 'studentUid', 'studentId', 'studentName', 'rollNo',
+          'courseId', 'courseCode', 'courseName', 'year', 'section',
+          'date', 'timeLabel', 'status', 'verificationMethod',
+          'livenessPassed', 'livenessChallenge', 'matchConfidence',
+          'latitude', 'longitude', 'distanceMeters', 'geofenceVerified',
+          'markedByUid', 'note', 'markedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'logId', 'studentUid', 'studentId', 'studentName', 'rollNo',
+          'courseId', 'courseCode', 'courseName', 'year', 'section',
+          'date', 'timeLabel', 'status', 'verificationMethod',
+          'livenessPassed', 'livenessChallenge', 'matchConfidence',
+          'latitude', 'longitude', 'distanceMeters', 'geofenceVerified',
+          'markedByUid', 'note', 'deviceId', 'riskScore', 'riskFlags',
+          'mockLocationFlag', 'antiSpoofScore', 'offlineSynced',
+          'editedCount', 'lastEditReason', 'markedAt', 'updatedAt'
+        ])
+        && isValidId(data.logId)
+        && isValidId(data.studentUid)
+        && data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 32
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100
+        && data.rollNo is string && data.rollNo.size() <= 32
+        && isValidId(data.courseId)
+        && data.courseCode is string && data.courseCode.size() >= 1 && data.courseCode.size() <= 20
+        && data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 100
+        && data.year is string && data.year.size() <= 24
+        && data.section is string && data.section.size() <= 16
+        && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.timeLabel is string && data.timeLabel.size() <= 16
+        && data.status in ['present', 'late', 'absent', 'excused', 'leave']
+        && data.verificationMethod in ['face_liveness', 'qr', 'offline_sync', 'manual_teacher', 'manual_admin', 'manual_approved']
+        && data.livenessPassed is bool
+        && data.livenessChallenge in ['blink', 'head_turn', 'turn_left', 'turn_right', 'smile', 'manual']
+        && data.matchConfidence is number && data.matchConfidence >= 0 && data.matchConfidence <= 100
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.distanceMeters is number && data.distanceMeters >= 0 && data.distanceMeters <= 25000000
+        && data.geofenceVerified is bool
+        && isValidId(data.markedByUid)
+        && data.note is string && data.note.size() <= 240
+        && (!('deviceId' in data) || (data.deviceId is string && data.deviceId.size() <= 64))
+        && (!('riskScore' in data) || (data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100))
+        && (!('riskFlags' in data) || (data.riskFlags is list && data.riskFlags.size() <= 10))
+        && (!('mockLocationFlag' in data) || data.mockLocationFlag is bool)
+        && (!('antiSpoofScore' in data) || (data.antiSpoofScore is number && data.antiSpoofScore >= 0 && data.antiSpoofScore <= 100))
+        && (!('offlineSynced' in data) || data.offlineSynced is bool)
+        && (!('editedCount' in data) || (data.editedCount is int && data.editedCount >= 0))
+        && (!('lastEditReason' in data) || data.lastEditReason in ['camera_failure', 'late_entry', 'medical', 'official_duty', 'other'])
+        && data.markedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'notifId', 'recipientUid', 'title', 'message', 'type', 'courseCode', 'read', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'notifId', 'recipientUid', 'title', 'message', 'type', 'courseCode', 'read', 'createdAt'
+        ])
+        && isValidId(data.notifId)
+        && isValidId(data.recipientUid)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 280
+        && data.type in ['attendance_marked', 'shortage_alert', 'enrollment_complete', 'record_corrected']
+        && data.courseCode is string && data.courseCode.size() <= 20
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCampusSettings(data) {
+      return data.keys().hasAll([
+          'campusName', 'campusLat', 'campusLng', 'geofenceRadiusMeters',
+          'lateAfterHour', 'lateAfterMinute', 'shortageThresholdPct',
+          'nextStudentSeq', 'updatedAt', 'updatedByUid'
+        ])
+        && data.keys().hasOnly([
+          'campusName', 'campusLat', 'campusLng', 'geofenceRadiusMeters',
+          'lateAfterHour', 'lateAfterMinute', 'shortageThresholdPct',
+          'nextStudentSeq', 'retentionDaysAfterExit', 'qrBackupEnabled',
+          'scanWindowBeforeMin', 'scanWindowAfterMin', 'updatedAt', 'updatedByUid'
+        ])
+        && data.campusName is string && data.campusName.size() >= 2 && data.campusName.size() <= 100
+        && data.campusLat is number && data.campusLat >= -90 && data.campusLat <= 90
+        && data.campusLng is number && data.campusLng >= -180 && data.campusLng <= 180
+        && data.geofenceRadiusMeters is number && data.geofenceRadiusMeters >= 20 && data.geofenceRadiusMeters <= 50000
+        && data.lateAfterHour is int && data.lateAfterHour >= 0 && data.lateAfterHour <= 23
+        && data.lateAfterMinute is int && data.lateAfterMinute >= 0 && data.lateAfterMinute <= 59
+        && data.shortageThresholdPct is number && data.shortageThresholdPct >= 10 && data.shortageThresholdPct <= 100
+        && data.nextStudentSeq is int && data.nextStudentSeq >= 1 && data.nextStudentSeq <= 999999
+        && data.updatedAt is timestamp
+        && isValidId(data.updatedByUid);
+    }
+
+    // --- Collection Rules ---
+
+    // /users/{uid}: institutional profile (no email/phone PII stored here)
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isVerified() && (isOwner(uid) || isTeacherOrAdmin());
+      allow list: if isVerified() && (resource.data.uid == request.auth.uid || isTeacherOrAdmin());
+
+      allow create: if isValidId(uid)
+        && isVerified()
+        && isValidUser(incoming())
+        && incoming().uid == uid
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          incoming().role == 'student'
+          || isBootstrappedAdmin()
+        );
+
+      allow update: if isValidId(uid)
+        && isVerified()
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'role', 'displayName', 'studentId', 'rollNo', 'course', 'year',
+              'section', 'department', 'avatarThumb', 'faceEnrolled',
+              'enrollmentCount', 'registrationComplete', 'updatedAt'
+            ])
+          )
+          || (
+            isOwner(uid)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'studentId', 'rollNo', 'course', 'year',
+              'section', 'department', 'avatarThumb', 'faceEnrolled',
+              'enrollmentCount', 'registrationComplete', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // /studentPrivate/{uid}: isolated PII & encrypted face embeddings
+    match /studentPrivate/{uid} {
+      allow get: if isValidId(uid) && isVerified() && (isOwner(uid) || isAdmin());
+      allow list: if isVerified() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(uid)
+        && isVerified()
+        && isValidStudentPrivate(incoming())
+        && incoming().uid == uid
+        && incoming().uid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(uid)
+        && isVerified()
+        && isValidStudentPrivate(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (isOwner(uid) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'encryptedPhone', 'encryptedEmail', 'faceEmbeddingsEncrypted',
+          'embeddingHash', 'enrollmentCount', 'isEnrolled', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(uid) && (isOwner(uid) || isAdmin());
+    }
+
+    // /courses/{courseId}: college classes & live attendance session state
+    match /courses/{courseId} {
+      allow get: if isValidId(courseId) && isVerified();
+      allow list: if isVerified();
+
+      allow create: if isValidId(courseId)
+        && isTeacherOrAdmin()
+        && isValidCourse(incoming())
+        && incoming().courseId == courseId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(courseId)
+        && isTeacherOrAdmin()
+        && isValidCourse(incoming())
+        && incoming().courseId == existing().courseId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().teacherUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'room', 'schedule', 'sessionActive', 'activeDate', 'year', 'section', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(courseId) && isAdmin();
+    }
+
+    // /attendanceLogs/{logId}: deterministic ID courseId_date_studentUid prevents duplicate marking
+    match /attendanceLogs/{logId} {
+      allow get: if isValidId(logId) && isVerified() && (
+        resource.data.studentUid == request.auth.uid || isTeacherOrAdmin()
+      );
+      allow list: if isVerified() && (
+        resource.data.studentUid == request.auth.uid || isTeacherOrAdmin()
+      );
+
+      allow create: if isValidId(logId)
+        && isVerified()
+        && isValidAttendanceLog(incoming())
+        && incoming().logId == logId
+        && logId == (incoming().courseId + '_' + incoming().date + '_' + incoming().studentUid)
+        && incoming().markedAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/courses/$(incoming().courseId))
+        && (
+          // Student self face-liveness, QR backup, or offline-sync check-in
+          (
+            incoming().studentUid == request.auth.uid
+            && incoming().markedByUid == request.auth.uid
+            && incoming().verificationMethod in ['face_liveness', 'qr', 'offline_sync']
+            && incoming().livenessPassed == true
+            && incoming().status in ['present', 'late']
+          )
+          // Teacher or Admin manual marking / approved fallback
+          || (
+            isTeacherOrAdmin()
+            && incoming().markedByUid == request.auth.uid
+            && incoming().verificationMethod in ['manual_teacher', 'manual_admin', 'manual_approved']
+          )
+        );
+
+      allow update: if isValidId(logId)
+        && isTeacherOrAdmin()
+        && isValidAttendanceLog(incoming())
+        && incoming().logId == existing().logId
+        && incoming().studentUid == existing().studentUid
+        && incoming().courseId == existing().courseId
+        && incoming().date == existing().date
+        && incoming().markedAt == existing().markedAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'note', 'verificationMethod', 'markedByUid',
+          'editedCount', 'lastEditReason', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(logId) && isAdmin();
+    }
+
+    // /notifications/{notifId}: user attendance & shortage alerts
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isVerified() && (
+        resource.data.recipientUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerified() && (
+        resource.data.recipientUid == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isValidId(notifId)
+        && isVerified()
+        && isValidNotification(incoming())
+        && incoming().notifId == notifId
+        && incoming().createdAt == request.time
+        && (
+          incoming().recipientUid == request.auth.uid
+          || isTeacherOrAdmin()
+        );
+
+      allow update: if isValidId(notifId)
+        && isVerified()
+        && isValidNotification(incoming())
+        && incoming().notifId == existing().notifId
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().createdAt == existing().createdAt
+        && (isOwner(existing().recipientUid) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+
+      allow delete: if isValidId(notifId) && (isOwner(existing().recipientUid) || isAdmin());
+    }
+
+    // /campusSettings/{settingId}: geofence & Student ID sequence counter
+    match /campusSettings/{settingId} {
+      allow get: if isValidId(settingId) && isVerified();
+      allow list: if isVerified();
+
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidCampusSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().updatedByUid == request.auth.uid;
+
+      allow update: if isValidId(settingId)
+        && isVerified()
+        && isValidCampusSettings(incoming())
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().updatedByUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'campusName', 'campusLat', 'campusLng', 'geofenceRadiusMeters',
+              'lateAfterHour', 'lateAfterMinute', 'shortageThresholdPct',
+              'nextStudentSeq', 'retentionDaysAfterExit', 'qrBackupEnabled',
+              'scanWindowBeforeMin', 'scanWindowAfterMin', 'updatedAt', 'updatedByUid'
+            ])
+          )
+          || (
+            // Allow student registration to atomically increment Student ID sequence by exactly +1
+            incoming().nextStudentSeq == existing().nextStudentSeq + 1
+            && incoming().updatedByUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['nextStudentSeq', 'updatedAt', 'updatedByUid'])
+          )
+        );
+
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // --- Parent Connection & Alerts Validation Helpers ---
+    function isValidParent(data) {
+      return data.keys().hasAll([
+          'parentId', 'userUid', 'name', 'phone', 'email', 'relation',
+          'occupation', 'guardianRelation', 'preferredChannel', 'language',
+          'consentGiven', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'parentId', 'userUid', 'name', 'phone', 'email', 'relation',
+          'occupation', 'guardianRelation', 'preferredChannel', 'language',
+          'consentGiven', 'consentAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.parentId)
+        && data.userUid is string && data.userUid.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.phone is string && data.phone.matches('^[6-9][0-9]{9}$')
+        && data.email is string && data.email.size() <= 160
+        && data.relation in ['father', 'mother', 'guardian']
+        && data.occupation is string && data.occupation.size() <= 80
+        && data.guardianRelation is string && data.guardianRelation.size() <= 40
+        && data.preferredChannel in ['sms', 'whatsapp', 'email', 'push']
+        && data.language in ['en', 'hi']
+        && data.consentGiven is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudentParentLink(data) {
+      return data.keys().hasAll([
+          'linkId', 'studentUid', 'studentId', 'studentName', 'parentId',
+          'parentName', 'parentPhone', 'relation', 'isPrimary',
+          'canReceiveAlerts', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'linkId', 'studentUid', 'studentId', 'studentName', 'parentId',
+          'parentName', 'parentPhone', 'relation', 'isPrimary',
+          'canReceiveAlerts', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.linkId)
+        && isValidId(data.studentUid)
+        && data.studentId is string && data.studentId.size() <= 32
+        && data.studentName is string && data.studentName.size() <= 100
+        && isValidId(data.parentId)
+        && data.parentName is string && data.parentName.size() <= 100
+        && data.parentPhone is string && data.parentPhone.matches('^[6-9][0-9]{9}$')
+        && data.relation in ['father', 'mother', 'guardian']
+        && data.isPrimary is bool
+        && data.canReceiveAlerts is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAlertRule(data) {
+      return data.keys().hasAll([
+          'ruleId', 'thresholdPercent', 'consecutiveAbsentDays',
+          'frequency', 'active', 'updatedAt', 'updatedByUid'
+        ])
+        && data.keys().hasOnly([
+          'ruleId', 'thresholdPercent', 'consecutiveAbsentDays',
+          'frequency', 'active', 'updatedAt', 'updatedByUid'
+        ])
+        && isValidId(data.ruleId)
+        && data.thresholdPercent is number && data.thresholdPercent >= 10 && data.thresholdPercent <= 100
+        && data.consecutiveAbsentDays is int && data.consecutiveAbsentDays >= 1 && data.consecutiveAbsentDays <= 30
+        && data.frequency in ['instant', 'daily', 'weekly']
+        && data.active is bool
+        && data.updatedAt is timestamp
+        && isValidId(data.updatedByUid);
+    }
+
+    function isValidAlertLog(data) {
+      return data.keys().hasAll([
+          'alertId', 'studentUid', 'studentId', 'studentName', 'parentId',
+          'parentName', 'parentPhone', 'type', 'message', 'channel',
+          'language', 'status', 'sentByUid', 'sentAt'
+        ])
+        && data.keys().hasOnly([
+          'alertId', 'studentUid', 'studentId', 'studentName', 'parentId',
+          'parentName', 'parentPhone', 'type', 'message', 'channel',
+          'language', 'status', 'sentByUid', 'sentAt'
+        ])
+        && isValidId(data.alertId)
+        && isValidId(data.studentUid)
+        && data.studentId is string && data.studentId.size() <= 32
+        && data.studentName is string && data.studentName.size() <= 100
+        && isValidId(data.parentId)
+        && data.parentName is string && data.parentName.size() <= 100
+        && data.parentPhone is string && data.parentPhone.matches('^[6-9][0-9]{9}$')
+        && data.type in ['low_attendance', 'absent_today', 'consecutive_absent', 'weekly_report']
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 500
+        && data.channel in ['sms', 'whatsapp', 'email', 'push']
+        && data.language in ['en', 'hi']
+        && data.status in ['sent', 'failed', 'read']
+        && isValidId(data.sentByUid)
+        && data.sentAt is timestamp;
+    }
+
+    function isValidParentAuditLog(data) {
+      return data.keys().hasAll([
+          'auditId', 'entityType', 'entityRef', 'action',
+          'summary', 'changedByUid', 'changedAt'
+        ])
+        && data.keys().hasOnly([
+          'auditId', 'entityType', 'entityRef', 'action',
+          'summary', 'changedByUid', 'changedAt'
+        ])
+        && isValidId(data.auditId)
+        && data.entityType in ['parent', 'link']
+        && data.entityRef is string && data.entityRef.size() <= 180
+        && data.action in ['create', 'update', 'delete']
+        && data.summary is string && data.summary.size() <= 240
+        && isValidId(data.changedByUid)
+        && data.changedAt is timestamp;
+    }
+
+    // /parents/{parentId}: deterministic par_<10digitPhone> prevents duplicates across siblings
+    match /parents/{parentId} {
+      // Single-doc lookup allowed for verified users so student registration can detect sibling matches by phone
+      allow get: if isValidId(parentId) && isVerified();
+      allow list: if isVerified() && (
+        isTeacherOrAdmin()
+        || resource.data.userUid == request.auth.uid
+      );
+
+      allow create: if isValidId(parentId)
+        && isVerified()
+        && isValidParent(incoming())
+        && incoming().parentId == parentId
+        && parentId == ('par_' + incoming().phone)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(parentId)
+        && isVerified()
+        && isValidParent(incoming())
+        && incoming().parentId == existing().parentId
+        && incoming().phone == existing().phone
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (existing().userUid == request.auth.uid)
+          || (existing().userUid == '' && incoming().userUid == request.auth.uid)
+        )
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'userUid', 'name', 'email', 'occupation', 'guardianRelation',
+          'preferredChannel', 'language', 'consentGiven', 'consentAt', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(parentId) && isAdmin();
+    }
+
+    // /studentParents/{linkId}: many-to-many student-parent links (supports siblings)
+    match /studentParents/{linkId} {
+      allow get: if isValidId(linkId) && isVerified() && (
+        isTeacherOrAdmin()
+        || resource.data.studentUid == request.auth.uid
+        || isParentOwner(resource.data.parentId)
+      );
+      allow list: if isVerified() && (
+        isTeacherOrAdmin()
+        || resource.data.studentUid == request.auth.uid
+        || isParentOwner(resource.data.parentId)
+      );
+
+      allow create: if isValidId(linkId)
+        && isVerified()
+        && isValidStudentParentLink(incoming())
+        && incoming().linkId == linkId
+        && linkId == (incoming().studentUid + '_' + incoming().parentId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().studentUid == request.auth.uid || isTeacherOrAdmin());
+
+      allow update: if isValidId(linkId)
+        && isVerified()
+        && isValidStudentParentLink(incoming())
+        && incoming().linkId == existing().linkId
+        && incoming().studentUid == existing().studentUid
+        && incoming().parentId == existing().parentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (incoming().studentUid == request.auth.uid || isTeacherOrAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentId', 'studentName', 'parentName', 'relation',
+          'isPrimary', 'canReceiveAlerts', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(linkId) && (isAdmin() || resource.data.studentUid == request.auth.uid);
+    }
+
+    // /alertRules/{ruleId}: configurable attendance alert thresholds
+    match /alertRules/{ruleId} {
+      allow get: if isValidId(ruleId) && isVerified();
+      allow list: if isVerified();
+
+      allow create, update: if isValidId(ruleId)
+        && isAdmin()
+        && isValidAlertRule(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().updatedByUid == request.auth.uid;
+
+      allow delete: if isValidId(ruleId) && isAdmin();
+    }
+
+    // /alertLogs/{alertId}: sent parent attendance alerts
+    match /alertLogs/{alertId} {
+      allow get: if isValidId(alertId) && isVerified() && (
+        isTeacherOrAdmin()
+        || resource.data.studentUid == request.auth.uid
+        || isParentOwner(resource.data.parentId)
+      );
+      allow list: if isVerified() && (
+        isTeacherOrAdmin()
+        || resource.data.studentUid == request.auth.uid
+        || isParentOwner(resource.data.parentId)
+      );
+
+      allow create: if isValidId(alertId)
+        && isTeacherOrAdmin()
+        && isValidAlertLog(incoming())
+        && incoming().alertId == alertId
+        && incoming().sentByUid == request.auth.uid
+        && incoming().sentAt == request.time;
+
+      allow update: if isValidId(alertId)
+        && isVerified()
+        && isValidAlertLog(incoming())
+        && incoming().alertId == existing().alertId
+        && incoming().sentAt == existing().sentAt
+        && (isTeacherOrAdmin() || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isValidId(alertId) && isAdmin();
+    }
+
+    // /parentAuditLogs/{auditId}: immutable audit history for parent edits & links
+    match /parentAuditLogs/{auditId} {
+      allow get: if isValidId(auditId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(auditId)
+        && isVerified()
+        && isValidParentAuditLog(incoming())
+        && incoming().auditId == auditId
+        && incoming().changedByUid == request.auth.uid
+        && incoming().changedAt == request.time;
+
+      allow update, delete: if false;
+    }
+  }
+}

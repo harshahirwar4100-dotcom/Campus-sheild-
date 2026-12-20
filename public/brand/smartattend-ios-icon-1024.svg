@@ -1,0 +1,29 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SmartAttend iOS full-bleed app icon">
+  <defs>
+    <linearGradient id="sa-ios-bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="50%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <radialGradient id="sa-ios-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sa-ios-shield" x1="256" y1="160" x2="768" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed square; iOS applies squircle mask automatically -->
+  <rect width="1024" height="1024" fill="url(#sa-ios-bg)" />
+  <rect width="1024" height="1024" fill="url(#sa-ios-glow)" />
+  <g transform="translate(148, 148) scale(11.375)">
+    <path d="M32 5.5L11 13.5V29.5C11 43.2 20.1 54.4 32 58.5C43.9 54.4 53 43.2 53 29.5V13.5L32 5.5Z" fill="url(#sa-ios-shield)" />
+    <path d="M21.5 25V22.5C21.5 21.12 22.62 20 24 20H26.5M37.5 20H40C41.38 20 42.5 21.12 42.5 22.5V25M42.5 35.5V38C42.5 39.38 41.38 40.5 40 40.5H37.5M26.5 40.5H24C22.62 40.5 21.5 39.38 21.5 38V35.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="28.3" cy="27.6" r="1.75" fill="#FFFFFF" />
+    <circle cx="35.7" cy="27.6" r="1.75" fill="#FFFFFF" />
+    <path d="M28.2 33.4C29.4 34.9 30.6 35.6 32 35.6C33.4 35.6 34.6 34.9 35.8 33.4" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" />
+    <circle cx="44" cy="43.5" r="8" fill="#10B981" stroke="#0F172A" stroke-width="2" />
+    <path d="M40.6 43.6L42.9 45.9L47.5 41.1" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>
