@@ -10,6 +10,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { LogoMark } from '../Logo';
+import { PWAInstallButton } from '../PWAInstallButton';
 import {
   checkLoginRateLimit,
   clearLoginFailures,
@@ -109,14 +110,17 @@ export function StudentLogin({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
-          aria-label="Toggle theme"
-        >
-          {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <PWAInstallButton compact />
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
+            aria-label="Toggle theme"
+          >
+            {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       <motion.div

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Copy, Database, Download, Palette, RotateCcw, X } from 'lucide-react';
+import { Check, Copy, Database, Download, Palette, RotateCcw, Smartphone, X } from 'lucide-react';
 import { LogoMark } from './Logo';
 
 interface BrandAndDbStudioProps {
@@ -46,6 +46,17 @@ const SQL_DOCS = [
   { id: 'er', label: 'er-diagram.md', path: '/database/smartattend/er-diagram.md' },
 ];
 
+const ANDROID_DOCS = [
+  { id: 'guide', label: 'ANDROID_APK_GUIDE.md', path: '/android/ANDROID_APK_GUIDE.md' },
+  { id: 'cap-ts', label: 'capacitor.config.ts', path: '/android/capacitor.config.ts' },
+  { id: 'manifest', label: 'AndroidManifest.xml', path: '/android/AndroidManifest.xml' },
+  { id: 'gradle', label: 'app-build.gradle', path: '/android/app-build.gradle' },
+  { id: 'main', label: 'MainActivity.java', path: '/android/MainActivity.java' },
+  { id: 'rules', label: 'data_extraction_rules.xml', path: '/android/data_extraction_rules.xml' },
+  { id: 'proguard', label: 'proguard-rules.pro', path: '/android/proguard-rules.pro' },
+  { id: 'bridge', label: 'capacitor-native-bridge.ts', path: '/android/capacitor-native-bridge.ts' },
+];
+
 const COLOR_SWATCHES = [
   { name: 'Royal Indigo', hex: '#4F46E5' },
   { name: 'Violet', hex: '#7C3AED' },
@@ -56,10 +67,12 @@ const COLOR_SWATCHES = [
 ];
 
 export function BrandAndDbStudio({ onClose }: BrandAndDbStudioProps) {
-  const [tab, setTab] = useState<'brand' | 'database'>('brand');
+  const [tab, setTab] = useState<'brand' | 'database' | 'android'>('brand');
   const [animKey, setAnimKey] = useState(0);
   const [sqlTab, setSqlTab] = useState('schema');
+  const [androidTab, setAndroidTab] = useState('guide');
   const [sqlContent, setSqlContent] = useState<string>('Loading...');
+  const [androidContent, setAndroidContent] = useState<string>('Loading...');
   const [tokensJson, setTokensJson] = useState<string>('');
   const [copiedKey, setCopiedKey] = useState<string>('');
 
@@ -81,6 +94,17 @@ export function BrandAndDbStudio({ onClose }: BrandAndDbStudioProps) {
       .catch(() => setSqlContent('Could not load file.'));
   }, [tab, sqlTab]);
 
+  useEffect(() => {
+    if (tab !== 'android') return;
+    const doc = ANDROID_DOCS.find((d) => d.id === androidTab);
+    if (!doc) return;
+    setAndroidContent('Loading...');
+    fetch(doc.path)
+      .then((r) => r.text())
+      .then(setAndroidContent)
+      .catch(() => setAndroidContent('Could not load file.'));
+  }, [tab, androidTab]);
+
   const copyText = async (key: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -92,6 +116,7 @@ export function BrandAndDbStudio({ onClose }: BrandAndDbStudioProps) {
   };
 
   const activeSqlDoc = SQL_DOCS.find((d) => d.id === sqlTab) || SQL_DOCS[0];
+  const activeAndroidDoc = ANDROID_DOCS.find((d) => d.id === androidTab) || ANDROID_DOCS[0];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/65 p-0 backdrop-blur-sm sm:p-4">
@@ -111,7 +136,7 @@ export function BrandAndDbStudio({ onClose }: BrandAndDbStudioProps) {
                 SmartAttend Brand Identity & Database Kit
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Downloadable SVGs, design tokens, and PostgreSQL / Supabase SQL
+                Downloadable SVGs, design tokens, PostgreSQL SQL, and Capacitor Android APK configs
               </p>
             </div>
           </div>
@@ -141,6 +166,18 @@ export function BrandAndDbStudio({ onClose }: BrandAndDbStudioProps) {
               >
                 <Database className="h-3.5 w-3.5" />
                 PostgreSQL / SQL
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('android')}
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition ${
+                  tab === 'android'
+                    ? 'bg-white text-[#0F172A] shadow-sm dark:bg-slate-900 dark:text-white'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                Android APK
               </button>
             </div>
             <button
@@ -306,7 +343,7 @@ export function BrandAndDbStudio({ onClose }: BrandAndDbStudioProps) {
                 </div>
               </div>
             </div>
-          ) : (
+          ) : tab === 'database' ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800">
@@ -347,6 +384,49 @@ export function BrandAndDbStudio({ onClose }: BrandAndDbStudioProps) {
 
               <pre className="max-h-[60vh] overflow-auto rounded-2xl bg-[#0F172A] p-5 font-mono text-xs leading-relaxed text-slate-100">
                 {sqlContent}
+              </pre>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800">
+                  {ANDROID_DOCS.map((doc) => (
+                    <button
+                      key={doc.id}
+                      type="button"
+                      onClick={() => setAndroidTab(doc.id)}
+                      className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold transition ${
+                        androidTab === doc.id
+                          ? 'bg-white text-[#0F172A] shadow-sm dark:bg-slate-900 dark:text-white'
+                          : 'text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      {doc.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => copyText('android', androidContent)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    {copiedKey === 'android' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedKey === 'android' ? 'Copied' : 'Copy'}
+                  </button>
+                  <a
+                    href={activeAndroidDoc.path}
+                    download
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 text-xs font-semibold text-white hover:bg-[#4338CA]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download
+                  </a>
+                </div>
+              </div>
+
+              <pre className="max-h-[60vh] overflow-auto rounded-2xl bg-[#0F172A] p-5 font-mono text-xs leading-relaxed text-slate-100">
+                {androidContent}
               </pre>
             </div>
           )}

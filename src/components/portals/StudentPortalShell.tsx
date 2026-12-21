@@ -12,6 +12,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { LogoMark } from '../Logo';
+import { PWAInstallButton } from '../PWAInstallButton';
 import { StudentHome } from '../StudentHome';
 import { ScanScreen } from '../ScanScreen';
 import { LeaveRequestsScreen } from '../LeaveRequestsScreen';
@@ -108,7 +109,8 @@ export function StudentPortalShell({
             </div>
           </button>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <PWAInstallButton compact />
             <button
               type="button"
               onClick={onOpenNotifications}

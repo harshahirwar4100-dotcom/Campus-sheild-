@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { LogoMark } from '../Logo';
+import { PWAInstallButton } from '../PWAInstallButton';
 import { StaffLiveClassView } from '../staff/StaffLiveClassView';
 import { StaffWarningsAndAnalytics } from '../staff/StaffWarningsAndAnalytics';
 import { StaffParentAlerts } from '../staff/StaffParentAlerts';
@@ -294,6 +295,7 @@ export function StaffPortalShell({
           </div>
 
           <div className="flex items-center gap-1.5">
+            <PWAInstallButton compact />
             <button
               type="button"
               onClick={onOpenNotifications}

@@ -1,0 +1,65 @@
+// Reference android/app/build.gradle (Groovy DSL) for SmartAttend Student APK
+// Copy relevant blocks into your generated android/app/build.gradle after `npx cap add android`.
+
+apply plugin: 'com.android.application'
+
+android {
+    namespace "edu.smartattend.student"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "edu.smartattend.student"
+        minSdk 24              // Android 7.0+ (required for Web Crypto AES-GCM & Camera2)
+        targetSdk 35           // Android 15 (Google Play requirement)
+        versionCode 1
+        versionName "1.0.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            // Do not compress ML/wasm model files bundled for offline face recognition
+            noCompress 'tflite', 'wasm', 'bin', 'shard1', 'shard2', 'json'
+        }
+    }
+
+    signingConfigs {
+        release {
+            // Pass signing secrets via environment variables or local gradle.properties (never commit!)
+            def keystorePath = System.getenv("SMARTATTEND_KEYSTORE_PATH")
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv("SMARTATTEND_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SMARTATTEND_KEY_ALIAS")
+                keyPassword System.getenv("SMARTATTEND_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (System.getenv("SMARTATTEND_KEYSTORE_PATH")) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:1.7.0"
+    implementation "androidx.core:core-splashscreen:1.0.1"
+    implementation "androidx.webkit:webkit:1.12.1"
+    implementation project(':capacitor-android')
+}

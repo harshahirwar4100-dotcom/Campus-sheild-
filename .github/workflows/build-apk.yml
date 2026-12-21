@@ -1,0 +1,61 @@
+name: Build SmartAttend Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm install
+          npm run build
+
+      - name: Install Capacitor & add Android platform
+        run: |
+          npm install @capacitor/core @capacitor/android @capacitor/camera @capacitor/geolocation @capacitor/network @capacitor/device @capacitor/status-bar @capacitor/splash-screen
+          npm install -D @capacitor/cli
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Apply SmartAttend Android configs & permissions
+        run: |
+          cp public/android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/res/xml
+          cp public/android/data_extraction_rules.xml android/app/src/main/res/xml/data_extraction_rules.xml
+          cp public/android/app-build.gradle android/app/build.gradle
+          cp public/android/proguard-rules.pro android/app/proguard-rules.pro
+          mkdir -p android/app/src/main/java/edu/smartattend/student
+          cp public/android/MainActivity.java android/app/src/main/java/edu/smartattend/student/MainActivity.java
+          npx cap sync android
+
+      - name: Build Debug APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload SmartAttend APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartAttend-Student-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
